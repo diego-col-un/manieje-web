@@ -8,31 +8,25 @@ import PayCard from './PayCard.jsx'
 import { PAY_APPS } from '../payment.js'
 import { SEDES, WAIT_MINUTES } from '../sedes.js'
 import { Moped, Storefront, Clock } from '@phosphor-icons/react'
+import DeliveryRates from './DeliveryRates.jsx'
 
 export const PHONE = '573117563277'
-export const DELIVERY = 7000
-// Domicilio por zona: Manizales $7.000; La Enea y Villa María $9.000
-export const ZONES = [
-  { name: 'Manizales', fee: 7000, place: 'Manizales' },
-  { name: 'La Enea', fee: 9000, place: 'La Enea, Manizales' },
-  { name: 'Villa María', fee: 9000, place: 'Villa María' },
-]
-const zoneOf = (name) => ZONES.find((z) => z.name === name) || ZONES[0]
+// El domicilio no se cobra en la web: el restaurante lo confirma por WhatsApp
+// según el barrio y la dirección (cambia por zona).
+const CITIES = ['Manizales', 'Villa María']
 const KEY = 'manieje.customer.v1'
 const PAYS = ['Transferencia', 'Efectivo']
 const OPEN_SEDES = SEDES.filter((x) => x.available)
 
 function loadCustomer() {
-  const base = { name: '', address: '', city: ZONES[0].name, mode: 'domicilio', sede: OPEN_SEDES[0]?.id, pay: PAYS[0], cash: '', notes: '', remember: true }
-  try { const saved = { ...base, ...JSON.parse(localStorage.getItem(KEY)) }; if (!PAYS.includes(saved.pay)) saved.pay = PAYS[0]; if (!ZONES.some((z) => z.name === saved.city)) saved.city = ZONES[0].name; if (!OPEN_SEDES.some((x) => x.id === saved.sede)) saved.sede = OPEN_SEDES[0]?.id; return saved }
+  const base = { name: '', address: '', barrio: '', city: CITIES[0], mode: 'domicilio', sede: OPEN_SEDES[0]?.id, pay: PAYS[0], cash: '', notes: '', remember: true }
+  try { const saved = { ...base, ...JSON.parse(localStorage.getItem(KEY)) }; if (!PAYS.includes(saved.pay)) saved.pay = PAYS[0]; if (!CITIES.includes(saved.city)) saved.city = CITIES[0]; if (!OPEN_SEDES.some((x) => x.id === saved.sede)) saved.sede = OPEN_SEDES[0]?.id; return saved }
   catch { return base }
 }
 
 // Mensaje que llega al WhatsApp del restaurante, listo para tomar el pedido
 function buildMessage(items, subtotal, c) {
   const pickup = c.mode === 'recoger'
-  const zone = zoneOf(c.city)
-  const fee = pickup ? 0 : zone.fee
   const sede = SEDES.find((x) => x.id === c.sede)
   const lines = items.map((x) => `• ${x.qty} x ${x.name}  ${money(x.qty * x.price)}`)
   return [
@@ -40,12 +34,11 @@ function buildMessage(items, subtotal, c) {
     '',
     ...lines,
     '',
-    `Subtotal: ${money(subtotal)}`,
-    pickup ? 'Entrega: recojo en tienda' : `Domicilio (${zone.name}): ${money(fee)}`,
-    `*Total: ${money(subtotal + fee)}*`,
+    `*Total productos: ${money(subtotal)}*`,
+    pickup ? 'Entrega: recojo en tienda' : 'Domicilio: por confirmar según mi barrio',
     '',
     `Nombre: ${c.name.trim()}`,
-    pickup ? `Recojo en: sede ${sede?.name} (${sede?.address})` : `Dirección: ${c.address.trim()}, ${zone.place}`,
+    pickup ? `Recojo en: sede ${sede?.name} (${sede?.address})` : `Dirección: ${c.address.trim()}, barrio ${c.barrio.trim()}, ${c.city}`,
     c.pay === 'Transferencia' ? `Pago: transferencia (${PAY_APPS}). Por favor envíenme los datos para transferir.` : `Pago: efectivo${c.cash.trim() ? `, pago con ${c.cash.trim()}` : ''}`,
     c.notes.trim() ? `Notas: ${c.notes.trim()}` : null,
   ].filter((l) => typeof l === 'string').join('\n')
@@ -101,15 +94,15 @@ export default function OrderFlow() {
   }
 
   const pickup = c.mode === 'recoger'
-  const fee = pickup ? 0 : zoneOf(c.city).fee
   const href = `https://wa.me/${PHONE}?text=${encodeURIComponent(buildMessage(items, subtotal, c))}`
 
-  const trackSend = (location) => trackOrderClick(location, { product: items.map((x) => x.name).join(', '), value: subtotal + fee })
+  const trackSend = (location) => trackOrderClick(location, { product: items.map((x) => x.name).join(', '), value: subtotal })
 
   function onSend(e) {
     const errs = {}
     if (!c.name.trim()) errs.name = 'Escribe tu nombre para saber a quién entregarle.'
-    if (c.mode !== 'recoger' && c.address.trim().length < 6) errs.address = 'Escribe la dirección con el barrio para que el domiciliario llegue.'
+    if (c.mode !== 'recoger' && c.address.trim().length < 6) errs.address = 'Escribe la dirección para que el domiciliario llegue.'
+    if (c.mode !== 'recoger' && c.barrio.trim().length < 3) errs.barrio = 'Escribe tu barrio: con él te confirmamos el valor del domicilio.'
     if (Object.keys(errs).length) {
       e.preventDefault()
       setErrors(errs)
@@ -175,9 +168,8 @@ export default function OrderFlow() {
               </ul>
 
               <dl className="totals">
-                <div><dt className="body-6 muted">Subtotal</dt><dd className="body-6">{money(subtotal)}</dd></div>
-                <div><dt className="body-6 muted">{pickup ? 'Recoges en tienda' : 'Domicilio'}</dt><dd className="body-6">{pickup ? '$0' : money(fee)}</dd></div>
-                <div className="total"><dt className="title-2">Total</dt><dd className="title-2">{money(subtotal + fee)}</dd></div>
+                <div className="total"><dt className="title-2">Total productos</dt><dd className="title-2">{money(subtotal)}</dd></div>
+                <div><dt className="body-6 muted">{pickup ? 'Recoges en tienda' : 'Domicilio'}</dt><dd className="body-6 muted">{pickup ? 'Sin costo' : 'Según cercanía, se confirma por WhatsApp'}</dd></div>
               </dl>
 
               <form className="order-form" noValidate onSubmit={(e) => e.preventDefault()}>
@@ -213,19 +205,25 @@ export default function OrderFlow() {
                 ) : (
                   <>
                 <div className="field">
-                  <label htmlFor="f-address" className="caption-1">Dirección y barrio</label>
-                  <input id="f-address" type="text" autoComplete="street-address" enterKeyHint="next" placeholder="Ej. Calle 48 # 23 10, Chipre" value={c.address} onChange={set('address')} aria-invalid={!!errors.address} aria-describedby={errors.address ? 'e-address' : undefined} />
-                  {errors.address && <p id="e-address" className="field-error caption-2">{errors.address}</p>}
-                </div>
-                <div className="field">
-                  <span className="caption-1" id="l-city">Zona de entrega</span>
+                  <span className="caption-1" id="l-city">Ciudad</span>
                   <div className="seg" role="radiogroup" aria-labelledby="l-city">
-                    {ZONES.map(({ name: city, fee: zf }) => (
+                    {CITIES.map((city) => (
                       <label key={city} className={`seg-opt button-sm ${c.city === city ? 'is-on' : ''}`}>
-                        <input type="radio" name="city" value={city} checked={c.city === city} onChange={set('city')} className="visually-hidden" /><span className="zone-opt">{city}<span className="caption-5 zone-fee">{money(zf)}</span></span>
+                        <input type="radio" name="city" value={city} checked={c.city === city} onChange={set('city')} className="visually-hidden" />{city}
                       </label>
                     ))}
                   </div>
+                </div>
+                <div className="field">
+                  <label htmlFor="f-barrio" className="caption-1">Barrio</label>
+                  <input id="f-barrio" type="text" autoComplete="address-level3" enterKeyHint="next" placeholder="Ej. La Estrella, La Enea, Chipre" value={c.barrio} onChange={set('barrio')} aria-invalid={!!errors.barrio} aria-describedby={errors.barrio ? 'e-barrio' : 'h-barrio'} />
+                  {errors.barrio ? <p id="e-barrio" className="field-error caption-2">{errors.barrio}</p> : <p id="h-barrio" className="caption-2 muted m-0">El domicilio cambia según la cercanía. Te confirmamos el valor por WhatsApp.</p>}
+                  <DeliveryRates compact />
+                </div>
+                <div className="field">
+                  <label htmlFor="f-address" className="caption-1">Dirección</label>
+                  <input id="f-address" type="text" autoComplete="street-address" enterKeyHint="next" placeholder="Ej. Calle 48 # 23 10, apto 201" value={c.address} onChange={set('address')} aria-invalid={!!errors.address} aria-describedby={errors.address ? 'e-address' : undefined} />
+                  {errors.address && <p id="e-address" className="field-error caption-2">{errors.address}</p>}
                 </div>
                   </>
                 )}
@@ -262,7 +260,7 @@ export default function OrderFlow() {
         {!sent && (
           <div className="sheet-foot">
             <a href={href} target="_blank" rel="noopener" className="btn-wa button-md" onClick={onSend}>
-              <WhatsappLogo size={20} weight="bold" aria-hidden="true" /> Enviar por WhatsApp · {money(subtotal + fee)}
+              <WhatsappLogo size={20} weight="bold" aria-hidden="true" /> Enviar por WhatsApp · {money(subtotal)}{pickup ? '' : ' + domicilio'}
             </a>
             <button type="button" className="link-btn caption-2" onClick={() => { clear(); close() }}><Trash size={14} aria-hidden="true" /> Vaciar pedido</button>
           </div>

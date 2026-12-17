@@ -14,6 +14,8 @@ import Footer from './components/Footer.jsx'
 import Reveal from './components/Reveal.jsx'
 import TaglineReveal from './components/TaglineReveal.jsx'
 import { MODELS } from './models.js'
+import { DELIVERY_FROM } from './delivery.js'
+import DeliveryRates from './components/DeliveryRates.jsx'
 import { trackOrderClick } from './analytics.js'
 
 // three.js se carga aparte para que el texto aparezca primero
@@ -28,14 +30,14 @@ const Ph = ({ children }) => <span className="ph">{children}</span>
 
 const STEPS = [
   { icon: ForkKnife, title: 'Arma tu pedido', text: 'Agrega productos aquí o míralos todos en nuestro catálogo de WhatsApp.' },
-  { icon: WhatsappLogo, title: 'Envíalo por WhatsApp', text: 'Tu pedido llega escrito al 311 756 3277, con total y dirección. Te confirmamos por el chat.' },
-  { icon: Moped, title: 'Recíbelo en casa', text: 'Te lo llevamos caliente hasta la puerta. Domicilio $7.000 en Manizales; $9.000 a La Enea y Villa María.' },
+  { icon: WhatsappLogo, title: 'Envíalo por WhatsApp', text: 'Tu pedido llega escrito al 311 756 3277, con tus productos, barrio y dirección. Te confirmamos por el chat.' },
+  { icon: Moped, title: 'Recíbelo en casa', text: `Te lo llevamos caliente hasta la puerta. El domicilio cuesta desde ${money(DELIVERY_FROM)} según la cercanía de tu barrio.` },
 ]
 
 const FAQ = [
   { q: '¿Hasta dónde llevan domicilios?', a: <>Llevamos a Manizales y Villa María. Si no sabes si llegamos a tu barrio, pregúntanos por WhatsApp antes de pedir.</> },
   { q: '¿Cómo hago mi pedido?', a: <>Escríbenos al WhatsApp 311 756 3277. Es nuestro único número, así que desconfía de cualquier otro.</> },
-  { q: '¿Cuánto cuesta el domicilio?', a: <>En Manizales el domicilio cuesta $7.000. A La Enea y Villa María cuesta $9.000.</> },
+  { q: '¿Cuánto cuesta el domicilio?', a: <>Cambia según la cercanía: $7.000 en los barrios cercanos a La Estrella, $8.000 en los barrios más alejados de Manizales y $10.000 a La Enea y Villa María. Al enviar tu pedido te confirmamos el valor exacto por WhatsApp con tu dirección.</> },
   { q: '¿Cómo puedo pagar?', a: <>En efectivo al recibir o por transferencia a {PAY_APPS}. Al enviar tu pedido eliges cómo pagar; si es transferencia, te respondemos por WhatsApp con los datos. Hazla antes de que llegue el domiciliario: así agilizamos la entrega y verificamos que sea exacta y segura.</> },
   { q: '¿Cuál es el horario de atención?', a: <>De lunes a viernes de 6:00 PM a 2:00 AM. Sábados y domingos atendemos hasta las 4:00 AM.</> },
   { q: '¿Puedo recoger mi pedido en una sede?', a: <>Sí. Al armar tu pedido elige "Recoger en tienda" y no pagas domicilio. Por ahora puedes recoger en la sede La Estrella; la de Chipre no está disponible por el momento.</> },
@@ -135,7 +137,7 @@ export default function App() {
                 <WhatsappLogo size={20} weight="bold" aria-hidden="true" /> Ver catálogo completo
               </a>
             </Reveal>
-            <p className="caption-2 muted mt-3 mb-0">Precios en pesos colombianos. Domicilio $7.000 en Manizales y $9.000 a La Enea y Villa María.</p>
+            <p className="caption-2 muted mt-3 mb-0">Precios en pesos colombianos. Domicilio desde {money(DELIVERY_FROM)} según la cercanía.</p>
           </div>
         </section>
 
@@ -170,6 +172,9 @@ export default function App() {
             <Reveal className="mt-4">
               <h3 className="heading-6 mb-3">Métodos de pago</h3>
               <PayCard />
+            </Reveal>
+            <Reveal className="mt-4">
+              <DeliveryRates />
             </Reveal>
           </div>
         </section>

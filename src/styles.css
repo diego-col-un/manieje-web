@@ -462,8 +462,15 @@ body:has(.order-bar.is-on) .footer { padding-bottom: 120px; }
   .fx-sparks { display: none; }
 }
 
-/* Zona de entrega: nombre y valor del domicilio en cada opción */
-.zone-opt { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
-.zone-fee { color: var(--muted); font-weight: 500; }
-.seg-opt.is-on .zone-fee { color: inherit; opacity: 0.8; }
 main p a { overflow-wrap: anywhere; }
+
+
+/* Tarifas de domicilio por cercanía */
+.rates-head { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
+.rates-head .card-icon { flex-shrink: 0; margin: 0; }
+.rates-list { display: flex; flex-direction: column; }
+.rates-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.rates-row dd { color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rates.is-compact { margin-top: 8px; padding: 4px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.rates.is-compact .rates-row { padding: 6px 0; }
+.rates.is-compact .rates-row:first-child { border-top: 0; }
