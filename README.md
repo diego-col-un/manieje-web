@@ -18,6 +18,16 @@ npm run build    # genera dist/ listo para cualquier hosting estático
 - `public/models/*.glb` modelos 3D. Sus fuentes están en `modelos/*.sculta`:
   `npx -y sculta-3d eval --strict --scene --out public/models/burger.glb modelos/burger.sculta`
 
+## Analytics (Google Analytics 4)
+
+Pon el ID de medición de GA4 en un archivo `.env.local` (no se sube a git):
+
+```
+VITE_GA_ID=G-XXXXXXXXXX
+```
+
+Sin ese ID la web funciona igual y no envía nada. Cada botón que lleva a WhatsApp (pedido o catálogo) registra el evento `whatsapp_order_click` con `location` (dónde está el botón) y, al enviar el carrito, `product_name` y `value` en COP. Está en `src/analytics.js`.
+
 ## Pendientes del negocio
 
 Medios de pago y si se puede recoger en sede (salen marcados en amarillo en la sección de preguntas).

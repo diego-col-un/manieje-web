@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { X, WhatsappLogo, ShoppingBag, CheckCircle, Trash } from '@phosphor-icons/react'
+import { trackOrderClick } from '../analytics.js'
 import { useCart } from '../cart.jsx'
 import { money } from '../menu.js'
 import Stepper from './Stepper.jsx'
@@ -10,21 +11,28 @@ import { Moped, Storefront, Clock } from '@phosphor-icons/react'
 
 export const PHONE = '573117563277'
 export const DELIVERY = 7000
+// Domicilio por zona: Manizales $7.000; La Enea y Villa María $9.000
+export const ZONES = [
+  { name: 'Manizales', fee: 7000, place: 'Manizales' },
+  { name: 'La Enea', fee: 9000, place: 'La Enea, Manizales' },
+  { name: 'Villa María', fee: 9000, place: 'Villa María' },
+]
+const zoneOf = (name) => ZONES.find((z) => z.name === name) || ZONES[0]
 const KEY = 'manieje.customer.v1'
-const CITIES = ['Manizales', 'Villa María']
 const PAYS = ['Transferencia', 'Efectivo']
 const OPEN_SEDES = SEDES.filter((x) => x.available)
 
 function loadCustomer() {
-  const base = { name: '', address: '', city: CITIES[0], mode: 'domicilio', sede: OPEN_SEDES[0]?.id, pay: PAYS[0], cash: '', notes: '', remember: true }
-  try { const saved = { ...base, ...JSON.parse(localStorage.getItem(KEY)) }; if (!PAYS.includes(saved.pay)) saved.pay = PAYS[0]; if (!OPEN_SEDES.some((x) => x.id === saved.sede)) saved.sede = OPEN_SEDES[0]?.id; return saved }
+  const base = { name: '', address: '', city: ZONES[0].name, mode: 'domicilio', sede: OPEN_SEDES[0]?.id, pay: PAYS[0], cash: '', notes: '', remember: true }
+  try { const saved = { ...base, ...JSON.parse(localStorage.getItem(KEY)) }; if (!PAYS.includes(saved.pay)) saved.pay = PAYS[0]; if (!ZONES.some((z) => z.name === saved.city)) saved.city = ZONES[0].name; if (!OPEN_SEDES.some((x) => x.id === saved.sede)) saved.sede = OPEN_SEDES[0]?.id; return saved }
   catch { return base }
 }
 
 // Mensaje que llega al WhatsApp del restaurante, listo para tomar el pedido
 function buildMessage(items, subtotal, c) {
   const pickup = c.mode === 'recoger'
-  const fee = pickup ? 0 : DELIVERY
+  const zone = zoneOf(c.city)
+  const fee = pickup ? 0 : zone.fee
   const sede = SEDES.find((x) => x.id === c.sede)
   const lines = items.map((x) => `• ${x.qty} x ${x.name}  ${money(x.qty * x.price)}`)
   return [
@@ -33,11 +41,11 @@ function buildMessage(items, subtotal, c) {
     ...lines,
     '',
     `Subtotal: ${money(subtotal)}`,
-    pickup ? 'Entrega: recojo en tienda' : `Domicilio: ${money(DELIVERY)}`,
+    pickup ? 'Entrega: recojo en tienda' : `Domicilio (${zone.name}): ${money(fee)}`,
     `*Total: ${money(subtotal + fee)}*`,
     '',
     `Nombre: ${c.name.trim()}`,
-    pickup ? `Recojo en: sede ${sede?.name} (${sede?.address})` : `Dirección: ${c.address.trim()}, ${c.city}`,
+    pickup ? `Recojo en: sede ${sede?.name} (${sede?.address})` : `Dirección: ${c.address.trim()}, ${zone.place}`,
     c.pay === 'Transferencia' ? `Pago: transferencia (${PAY_APPS}). Por favor envíenme los datos para transferir.` : `Pago: efectivo${c.cash.trim() ? `, pago con ${c.cash.trim()}` : ''}`,
     c.notes.trim() ? `Notas: ${c.notes.trim()}` : null,
   ].filter((l) => typeof l === 'string').join('\n')
@@ -93,8 +101,10 @@ export default function OrderFlow() {
   }
 
   const pickup = c.mode === 'recoger'
-  const fee = pickup ? 0 : DELIVERY
+  const fee = pickup ? 0 : zoneOf(c.city).fee
   const href = `https://wa.me/${PHONE}?text=${encodeURIComponent(buildMessage(items, subtotal, c))}`
+
+  const trackSend = (location) => trackOrderClick(location, { product: items.map((x) => x.name).join(', '), value: subtotal + fee })
 
   function onSend(e) {
     const errs = {}
@@ -106,6 +116,7 @@ export default function OrderFlow() {
       sheetRef.current?.querySelector(`#f-${Object.keys(errs)[0]}`)?.focus()
       return
     }
+    trackSend('carrito_enviar')
     setSent(true)
   }
 
@@ -144,7 +155,7 @@ export default function OrderFlow() {
               </div>
               <p className="body-6 muted m-0">Pero tranquilo: preparamos todo desde cero con los mejores ingredientes, y la espera vale la pena. ¡Gracias por tu paciencia y por preferirnos!</p>
               <div className="d-flex flex-wrap gap-2 justify-content-center">
-                <a href={href} target="_blank" rel="noopener" className="btn-ghost button-sm"><WhatsappLogo size={16} aria-hidden="true" /> Abrir de nuevo</a>
+                <a href={href} target="_blank" rel="noopener" className="btn-ghost button-sm" onClick={() => trackSend('carrito_reabrir')}><WhatsappLogo size={16} aria-hidden="true" /> Abrir de nuevo</a>
                 <button type="button" className="btn-ghost button-sm" onClick={() => { clear(); close() }}>Empezar otro pedido</button>
               </div>
             </div>
@@ -165,7 +176,7 @@ export default function OrderFlow() {
 
               <dl className="totals">
                 <div><dt className="body-6 muted">Subtotal</dt><dd className="body-6">{money(subtotal)}</dd></div>
-                <div><dt className="body-6 muted">{pickup ? 'Recoges en tienda' : 'Domicilio'}</dt><dd className="body-6">{pickup ? '$0' : money(DELIVERY)}</dd></div>
+                <div><dt className="body-6 muted">{pickup ? 'Recoges en tienda' : 'Domicilio'}</dt><dd className="body-6">{pickup ? '$0' : money(fee)}</dd></div>
                 <div className="total"><dt className="title-2">Total</dt><dd className="title-2">{money(subtotal + fee)}</dd></div>
               </dl>
 
@@ -207,11 +218,11 @@ export default function OrderFlow() {
                   {errors.address && <p id="e-address" className="field-error caption-2">{errors.address}</p>}
                 </div>
                 <div className="field">
-                  <span className="caption-1" id="l-city">Ciudad</span>
+                  <span className="caption-1" id="l-city">Zona de entrega</span>
                   <div className="seg" role="radiogroup" aria-labelledby="l-city">
-                    {CITIES.map((city) => (
+                    {ZONES.map(({ name: city, fee: zf }) => (
                       <label key={city} className={`seg-opt button-sm ${c.city === city ? 'is-on' : ''}`}>
-                        <input type="radio" name="city" value={city} checked={c.city === city} onChange={set('city')} className="visually-hidden" />{city}
+                        <input type="radio" name="city" value={city} checked={c.city === city} onChange={set('city')} className="visually-hidden" /><span className="zone-opt">{city}<span className="caption-5 zone-fee">{money(zf)}</span></span>
                       </label>
                     ))}
                   </div>

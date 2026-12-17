@@ -14,6 +14,7 @@ import Logo from './components/Logo.jsx'
 import Reveal from './components/Reveal.jsx'
 import TaglineReveal from './components/TaglineReveal.jsx'
 import { MODELS } from './models.js'
+import { trackOrderClick } from './analytics.js'
 
 // three.js se carga aparte para que el texto aparezca primero
 const ProductViewer = lazy(() => import('./components/ProductViewer.jsx'))
@@ -28,18 +29,18 @@ const Ph = ({ children }) => <span className="ph">{children}</span>
 const STEPS = [
   { icon: ForkKnife, title: 'Arma tu pedido', text: 'Agrega productos aquí o míralos todos en nuestro catálogo de WhatsApp.' },
   { icon: WhatsappLogo, title: 'Envíalo por WhatsApp', text: 'Tu pedido llega escrito al 311 756 3277, con total y dirección. Te confirmamos por el chat.' },
-  { icon: Moped, title: 'Recíbelo en casa', text: 'Te lo llevamos caliente hasta la puerta. El domicilio cuesta $7.000.' },
+  { icon: Moped, title: 'Recíbelo en casa', text: 'Te lo llevamos caliente hasta la puerta. Domicilio $7.000 en Manizales; $9.000 a La Enea y Villa María.' },
 ]
 
 const FAQ = [
   { q: '¿Hasta dónde llevan domicilios?', a: <>Llevamos a Manizales y Villa María. Si no sabes si llegamos a tu barrio, pregúntanos por WhatsApp antes de pedir.</> },
   { q: '¿Cómo hago mi pedido?', a: <>Escríbenos al WhatsApp 311 756 3277. Es nuestro único número, así que desconfía de cualquier otro.</> },
-  { q: '¿Cuánto cuesta el domicilio?', a: <>Todos los domicilios cuestan $7.000.</> },
+  { q: '¿Cuánto cuesta el domicilio?', a: <>En Manizales el domicilio cuesta $7.000. A La Enea y Villa María cuesta $9.000.</> },
   { q: '¿Cómo puedo pagar?', a: <>En efectivo al recibir o por transferencia a {PAY_APPS}. Al enviar tu pedido eliges cómo pagar; si es transferencia, te respondemos por WhatsApp con los datos. Hazla antes de que llegue el domiciliario: así agilizamos la entrega y verificamos que sea exacta y segura.</> },
   { q: '¿Cuál es el horario de atención?', a: <>De lunes a viernes de 6:00 PM a 2:00 AM. Sábados y domingos atendemos hasta las 4:00 AM.</> },
   { q: '¿Puedo recoger mi pedido en una sede?', a: <>Sí. Al armar tu pedido elige "Recoger en tienda" y no pagas domicilio. Por ahora puedes recoger en la sede La Estrella; la de Chipre no está disponible por el momento.</> },
-  { q: '¿Dónde veo las promociones?', a: <>Las publicamos en nuestro Instagram @comidas.rapidas.domi.manieje.</> },
-  { q: '¿Dónde veo todos los productos?', a: <>En nuestro <a href={CATALOG_URL} target="_blank" rel="noopener">catálogo de WhatsApp</a> está el menú completo, con fotos y más productos de los que ves aquí.</> },
+  { q: '¿Dónde veo las promociones?', a: <>Las publicamos en nuestro Instagram: <a href="https://www.instagram.com/comidas.rapidas.domi.manieje" target="_blank" rel="noopener">instagram.com/comidas.rapidas.domi.manieje</a></> },
+  { q: '¿Dónde veo todos los productos?', a: <>En nuestro <a href={CATALOG_URL} target="_blank" rel="noopener" onClick={() => trackOrderClick('catalogo_preguntas')}>catálogo de WhatsApp</a> está el menú completo, con fotos y más productos de los que ves aquí.</> },
 ]
 
 export default function App() {
@@ -82,7 +83,7 @@ export default function App() {
                     <a href="#menu" className="btn-brand button-md btn-lg-pad">
                       Arma tu pedido <ArrowDown size={20} weight="bold" aria-hidden="true" />
                     </a>
-                    <a href={ORDER_URL} className="text-link caption-1" target="_blank" rel="noopener">
+                    <a href={ORDER_URL} className="text-link caption-1" target="_blank" rel="noopener" onClick={() => trackOrderClick('hero')}>
                       <WhatsappLogo size={16} aria-hidden="true" /> o escríbenos directo
                     </a>
                   </div>
@@ -121,7 +122,7 @@ export default function App() {
           <div className="container">
             <Reveal className="section-head">
               <h2 className="heading-3">El menú del rey</h2>
-              <p className="body-3 muted">Agrega lo que quieras y envía todo en un solo mensaje. El menú completo, con fotos, está en el <a href={CATALOG_URL} target="_blank" rel="noopener">catálogo de WhatsApp</a>.</p>
+              <p className="body-3 muted">Agrega lo que quieras y envía todo en un solo mensaje. El menú completo, con fotos, está en el <a href={CATALOG_URL} target="_blank" rel="noopener" onClick={() => trackOrderClick('catalogo_menu_texto')}>catálogo de WhatsApp</a>.</p>
             </Reveal>
             <MenuTabs tab={tab} onTab={setTab} onView3d={view3d} />
             <Reveal className="catalog-cta">
@@ -130,11 +131,11 @@ export default function App() {
                 <h3 className="heading-5 m-0">¿Buscas algo más? El menú completo está en WhatsApp</h3>
                 <p className="body-6 muted m-0">Aquí ves los favoritos. En nuestro catálogo de WhatsApp están todos los productos, con fotos, y pides desde ahí mismo.</p>
               </div>
-              <a href={CATALOG_URL} className="btn-brand button-md btn-lg-pad" target="_blank" rel="noopener">
+              <a href={CATALOG_URL} className="btn-brand button-md btn-lg-pad" target="_blank" rel="noopener" onClick={() => trackOrderClick('catalogo_completo')}>
                 <WhatsappLogo size={20} weight="bold" aria-hidden="true" /> Ver catálogo completo
               </a>
             </Reveal>
-            <p className="caption-2 muted mt-3 mb-0">Precios en pesos colombianos. Domicilio a $7.000 en toda la zona.</p>
+            <p className="caption-2 muted mt-3 mb-0">Precios en pesos colombianos. Domicilio $7.000 en Manizales y $9.000 a La Enea y Villa María.</p>
           </div>
         </section>
 
@@ -225,7 +226,7 @@ export default function App() {
             <Reveal className="final-box">
               <h2 className="heading-3">¿Ya te dio hambre?</h2>
               <p className="body-3 muted">Escríbenos y en minutos tu pedido va en camino.</p>
-              <a href={ORDER_URL} className="btn-brand button-md btn-lg-pad" target="_blank" rel="noopener">
+              <a href={ORDER_URL} className="btn-brand button-md btn-lg-pad" target="_blank" rel="noopener" onClick={() => trackOrderClick('cta_final')}>
                 <WhatsappLogo size={20} weight="bold" aria-hidden="true" /> Pedir por WhatsApp
               </a>
             </Reveal>
@@ -241,7 +242,7 @@ export default function App() {
           </div>
           <div className="d-flex flex-wrap gap-3">
             <a className="footer-link body-5" href="https://www.instagram.com/comidas.rapidas.domi.manieje/" target="_blank" rel="noopener"><InstagramLogo size={18} aria-hidden="true" /> Instagram</a>
-            <a className="footer-link body-5" href={ORDER_URL} target="_blank" rel="noopener"><WhatsappLogo size={18} aria-hidden="true" /> 311 756 3277</a>
+            <a className="footer-link body-5" href={ORDER_URL} target="_blank" rel="noopener" onClick={() => trackOrderClick('footer')}><WhatsappLogo size={18} aria-hidden="true" /> 311 756 3277</a>
           </div>
         </div>
         <div className="container"><p className="caption-5 muted mt-4 mb-0">© 2026 Domi Manieje · #DomiManieje</p></div>
