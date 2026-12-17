@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { InstagramLogo, WhatsappLogo, EnvelopeSimple, PaperPlaneTilt, CheckCircle } from '@phosphor-icons/react'
+import { useId, useRef, useState } from 'react'
+import { InstagramLogo, WhatsappLogo, EnvelopeSimple, PaperPlaneTilt, CheckCircle, CaretDown } from '@phosphor-icons/react'
 import Logo from './Logo.jsx'
 import { trackOrderClick, track } from '../analytics.js'
 import { DEV_NAME, DEV_EMAIL, FORMSPREE_ID } from '../credits.js'
@@ -93,6 +93,41 @@ function WebRequestForm() {
   )
 }
 
+// Tarjeta desplegable: cerrada muestra solo la invitación; al abrirla aparece el formulario
+function DevRequest() {
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+  const panelRef = useRef(null)
+
+  function toggle() {
+    const next = !open
+    setOpen(next)
+    if (next) {
+      track('web_request_open')
+      // Lleva el foco al primer campo cuando el panel ya es interactivo
+      requestAnimationFrame(() => panelRef.current?.querySelector('input')?.focus({ preventScroll: true }))
+    }
+  }
+
+  return (
+    <section className={`footer-dev ${open ? 'is-open' : ''}`} aria-labelledby="dev-title">
+      <button type="button" className="dev-toggle" aria-expanded={open} aria-controls={panelId} onClick={toggle}>
+        <span className="dev-toggle-text">
+          <span className="caption-3 footer-head">¿Quieres una página así?</span>
+          <span id="dev-title" className="heading-6">Solicita tu página web</span>
+          <span className="body-6 muted">Diseño y desarrollo sitios para negocios locales: menú, pedidos por WhatsApp y 3D.</span>
+        </span>
+        <span className="dev-caret" aria-hidden="true"><CaretDown size={20} weight="bold" /></span>
+      </button>
+      <div id={panelId} ref={panelRef} className="dev-panel" inert={!open}>
+        <div className="dev-panel-inner">
+          <WebRequestForm />
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function Footer({ orderUrl }) {
   return (
     <footer className="footer">
@@ -109,12 +144,7 @@ export default function Footer({ orderUrl }) {
             <a className="footer-link body-6" href={INSTAGRAM} target="_blank" rel="noopener"><InstagramLogo size={18} aria-hidden="true" /> @comidas.rapidas.domi.manieje</a>
           </nav>
 
-          <section className="footer-dev" aria-labelledby="dev-title">
-            <p className="caption-3 footer-head">¿Quieres una página así?</p>
-            <h2 id="dev-title" className="heading-6 m-0">Solicita tu página web</h2>
-            <p className="body-6 muted m-0">Diseño y desarrollo sitios para negocios locales: menú, pedidos por WhatsApp y 3D.</p>
-            <WebRequestForm />
-          </section>
+          <DevRequest />
         </div>
 
         <div className="footer-bottom">
