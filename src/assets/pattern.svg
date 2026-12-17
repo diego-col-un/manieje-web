@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" fill="none" stroke="#ffc21a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- hamburguesa -->
+  <g transform="translate(22 26)">
+    <path d="M2 18 C2 4 46 4 46 18 Z"/><path d="M0 24 H48"/><path d="M2 30 C10 26 14 34 22 30 S34 26 46 30"/><path d="M2 36 H46 C46 42 2 42 2 36 Z"/>
+    <path d="M16 11 l2 -1 M26 9 l2 0 M34 12 l2 -1"/>
+  </g>
+  <!-- perro caliente -->
+  <g transform="translate(128 40) rotate(-18)">
+    <path d="M2 14 C2 26 58 26 58 14"/><path d="M-4 12 C-4 6 64 6 64 12 C64 18 -4 18 -4 12 Z"/><path d="M6 10 q5 -5 10 0 t10 0 t10 0 t10 0"/>
+  </g>
+  <!-- papas -->
+  <g transform="translate(40 128)">
+    <path d="M8 18 L4 -4 M16 16 L14 -10 M24 16 L26 -8 M32 18 L36 -2"/><path d="M0 16 H40 L34 48 H6 Z"/><path d="M12 30 C16 36 24 36 28 30"/>
+  </g>
+  <!-- corona -->
+  <g transform="translate(140 140)">
+    <path d="M0 30 L4 6 L16 18 L24 0 L32 18 L44 6 L48 30 Z"/><path d="M2 38 H46"/>
+  </g>
+  <!-- bebida -->
+  <g transform="translate(100 96)" opacity=".8">
+    <path d="M0 6 H22 L19 36 H3 Z"/><path d="M14 6 L18 -6 L24 -8"/>
+  </g>
+</svg>
