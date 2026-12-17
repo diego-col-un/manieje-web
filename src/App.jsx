@@ -10,7 +10,7 @@ import { PAY_APPS } from './payment.js'
 import { SEDES } from './sedes.js'
 import { HOURS, CATALOG_URL, CATEGORIES, money, fromPrice } from './menu.js'
 import Nav from './components/Nav.jsx'
-import Logo from './components/Logo.jsx'
+import Footer from './components/Footer.jsx'
 import Reveal from './components/Reveal.jsx'
 import TaglineReveal from './components/TaglineReveal.jsx'
 import { MODELS } from './models.js'
@@ -234,19 +234,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="container d-flex flex-wrap gap-4 justify-content-between align-items-center">
-          <div className="d-flex flex-column gap-2">
-            <Logo size="md" />
-            <p className="caption-2 muted m-0">Comidas rápidas a domicilio · Manizales y Villa María</p>
-          </div>
-          <div className="d-flex flex-wrap gap-3">
-            <a className="footer-link body-5" href="https://www.instagram.com/comidas.rapidas.domi.manieje/" target="_blank" rel="noopener"><InstagramLogo size={18} aria-hidden="true" /> Instagram</a>
-            <a className="footer-link body-5" href={ORDER_URL} target="_blank" rel="noopener" onClick={() => trackOrderClick('footer')}><WhatsappLogo size={18} aria-hidden="true" /> 311 756 3277</a>
-          </div>
-        </div>
-        <div className="container"><p className="caption-5 muted mt-4 mb-0">© 2026 Domi Manieje · #DomiManieje</p></div>
-      </footer>
+      <Footer orderUrl={ORDER_URL} />
       <OrderFlow />
     </>
   )
