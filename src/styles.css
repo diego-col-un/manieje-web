@@ -76,13 +76,9 @@ a { color: var(--gold); }
 .ph { color: var(--gold); border: 1px dashed var(--gold); border-radius: 4px; padding: 0 4px; white-space: nowrap; }
 
 /* ===== Logo ===== */
-.logo { display: inline-flex; align-items: baseline; gap: 4px; text-decoration: none; }
-.logo-domi { font-family: 'Kaushan Script', cursive; color: var(--brand); }
-.logo-manieje { font-family: var(--font); font-weight: 700; color: #fff; letter-spacing: 1px; }
-.logo-sm .logo-domi { font-size: 24px; line-height: 32px; }
-.logo-sm .logo-manieje { font-size: 14px; line-height: 20px; }
-.logo-md .logo-domi { font-size: 30px; line-height: 36px; }
-.logo-md .logo-manieje { font-size: 18px; line-height: 28px; }
+.logo { display: block; width: auto; max-width: 100%; }
+.logo-sm { height: 44px; }
+.logo-md { height: 88px; }
 
 /* ===== Botones ===== */
 .btn-brand, .btn-ghost, .switch-btn {

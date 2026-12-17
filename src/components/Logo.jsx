@@ -1,9 +1,7 @@
-// Wordmark de la marca: "Domi" en trazo de pincel, como en el logo de Instagram
+// Logo oficial de la marca (PNG con fondo transparente, pensado para fondo oscuro).
+// La versión en alta resolución está en marca/logo-domi-manieje-alta.png
+const SRC = `${import.meta.env.BASE_URL}logo-domi-manieje.png`
+
 export default function Logo({ size = 'sm' }) {
-  return (
-    <span className={`logo logo-${size}`}>
-      <span className="logo-domi">Domi</span>
-      <span className="logo-manieje">MANIEJE</span>
-    </span>
-  )
+  return <img src={SRC} alt="Domi Manieje" width="480" height="337" className={`logo logo-${size}`} decoding="async" />
 }
