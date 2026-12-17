@@ -34,12 +34,12 @@ function buildMessage(items, subtotal, c) {
     '',
     ...lines,
     '',
-    `*Total productos: ${money(subtotal)}*`,
-    pickup ? 'Entrega: recojo en tienda' : 'Domicilio: por confirmar según mi barrio',
+    pickup ? `*Total: ${money(subtotal)}*` : `*Total productos: ${money(subtotal)}*`,
+    pickup ? 'Entrega: Recoge en tienda' : 'Domicilio: por confirmar según mi barrio',
     '',
     `Nombre: ${c.name.trim()}`,
-    pickup ? `Recojo en: sede ${sede?.name} (${sede?.address})` : `Dirección: ${c.address.trim()}, barrio ${c.barrio.trim()}, ${c.city}`,
-    c.pay === 'Transferencia' ? `Pago: transferencia (${PAY_APPS}). Por favor envíenme los datos para transferir.` : `Pago: efectivo${c.cash.trim() ? `, pago con ${c.cash.trim()}` : ''}`,
+    pickup ? `Recoge en: sede ${sede?.name} (${sede?.address})` : `Dirección: ${c.address.trim()}, barrio ${c.barrio.trim()}, ${c.city}`,
+    c.pay === 'Transferencia' ? `Pago: transferencia (${PAY_APPS}). Por favor envíenme los datos para transferir.` : `Pago: efectivo${pickup ? ' al recoger' : ''}${c.cash.trim() ? `, pago con ${c.cash.trim()}` : ''}`,
     c.notes.trim() ? `Notas: ${c.notes.trim()}` : null,
   ].filter((l) => typeof l === 'string').join('\n')
 }
@@ -237,10 +237,10 @@ export default function OrderFlow() {
                     ))}
                   </div>
                   {c.pay === 'Transferencia' ? (
-                    <PayCard compact />
+                    <PayCard compact pickup={pickup} />
                   ) : (
                     <div className="field mt-2">
-                      <label htmlFor="f-cash" className="caption-1">¿Con cuánto pagas? <span className="muted">(opcional, para llevarte el cambio)</span></label>
+                      <label htmlFor="f-cash" className="caption-1">¿Con cuánto pagas? <span className="muted">(opcional, {pickup ? 'para tenerte el cambio listo' : 'para llevarte el cambio'})</span></label>
                       <input id="f-cash" type="text" inputMode="numeric" enterKeyHint="next" placeholder="Ej. $50.000" value={c.cash} onChange={set('cash')} />
                     </div>
                   )}
