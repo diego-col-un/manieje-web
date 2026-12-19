@@ -489,3 +489,16 @@ main p a { overflow-wrap: anywhere; }
 .rates.is-compact { margin-top: 8px; padding: 4px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
 .rates.is-compact .rates-row { padding: 6px 0; }
 .rates.is-compact .rates-row:first-child { border-top: 0; }
+
+/* ===== Pedidos solo por el catálogo de WhatsApp ===== */
+.item { justify-content: space-between; }
+.panel-cta { width: auto; margin-top: 20px; padding: 8px 20px; }
+@media (max-width: 767px) { .panel-cta { width: 100%; } }
+.fast-list { display: flex; flex-direction: column; }
+.fast-list dd { text-align: right; }
+.fast-copy { margin-top: 16px; }
+.cat-card { display: flex; flex-direction: column; gap: 8px; }
+.cat-card .muted { flex: 1; }
+.cat-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.cat-top .card-icon { margin: 0; }
+.cat-link { margin-top: 8px; }

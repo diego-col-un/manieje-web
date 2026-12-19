@@ -29,7 +29,7 @@ export default function PayCard({ compact = false, pickup = false }) {
             <Bank size={28} weight="duotone" aria-hidden="true" />
             <div>
               <p className="title-3 m-0">Transferencia</p>
-              <p className="caption-2 muted m-0">{PAY_APPS}. Elígela al enviar tu pedido y te respondemos por WhatsApp con los datos.</p>
+              <p className="caption-2 muted m-0">{PAY_APPS}. Después de pedir en el catálogo, dinos en el chat que pagas así y te enviamos los datos.</p>
             </div>
           </div>
         </div>

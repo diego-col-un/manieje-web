@@ -39,7 +39,7 @@ export default function Nav({ orderUrl }) {
             <a key={l.id} href={`#${l.id}`} className={`title-4 ${active === l.id ? 'is-active' : ''}`} aria-current={active === l.id ? 'true' : undefined}>{l.label}</a>
           ))}
         </nav>
-        <a href={orderUrl} className="btn-brand button-sm d-none d-md-inline-flex" target="_blank" rel="noopener" onClick={() => trackOrderClick('nav')}>Pedir</a>
+        <a href={orderUrl} className="btn-brand button-sm d-none d-md-inline-flex" target="_blank" rel="noopener" onClick={() => trackOrderClick('nav')}>Catálogo</a>
         <button type="button" className={`nav-toggle d-md-none ${open ? 'is-open' : ''}`} aria-expanded={open} aria-controls="menu-movil" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setOpen(!open)}>
           <span /><span />
         </button>
@@ -49,7 +49,7 @@ export default function Nav({ orderUrl }) {
           {LINKS.map((l, i) => (
             <a key={l.id} href={`#${l.id}`} className="heading-4" style={{ transitionDelay: open ? `${Math.min(i * 60, 400)}ms` : '0ms' }} onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>{l.label}</a>
           ))}
-          <a href={orderUrl} className="btn-brand button-md" target="_blank" rel="noopener" onClick={() => trackOrderClick('nav_movil')} style={{ transitionDelay: open ? '240ms' : '0ms' }} tabIndex={open ? 0 : -1}>Pedir por WhatsApp</a>
+          <a href={orderUrl} className="btn-brand button-md" target="_blank" rel="noopener" onClick={() => trackOrderClick('nav_movil')} style={{ transitionDelay: open ? '240ms' : '0ms' }} tabIndex={open ? 0 : -1}>Pedir en el catálogo</a>
         </nav>
       </div>
     </>
