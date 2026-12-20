@@ -3,7 +3,8 @@
 // close 26 = 2:00 AM del día siguiente, 28 = 4:00 AM.
 const WEEKDAY = { open: 18, close: 26 }
 const WEEKEND = { open: 18, close: 28 }
-export const SCHEDULE = [WEEKEND, WEEKDAY, WEEKDAY, WEEKDAY, WEEKDAY, WEEKDAY, WEEKEND]
+// Viernes y sábado hasta las 4:00 AM; domingo a jueves hasta las 2:00 AM
+export const SCHEDULE = [WEEKDAY, WEEKDAY, WEEKDAY, WEEKDAY, WEEKDAY, WEEKEND, WEEKEND]
 
 // Colombia no tiene horario de verano: UTC-5 todo el año
 const BOGOTA_OFFSET_H = -5
@@ -14,11 +15,11 @@ export const formatHour = (h) => {
 }
 
 // Versión corta para la pastilla del hero
-export const HOURS_SHORT = `Hasta las ${formatHour(WEEKDAY.close)} · fines de semana hasta las ${formatHour(WEEKEND.close)}`
+export const HOURS_SHORT = `Hasta las ${formatHour(WEEKDAY.close)} · viernes y sábado hasta las ${formatHour(WEEKEND.close)}`
 
 export const HOURS = [
-  { days: 'Lunes a viernes', time: `${formatHour(WEEKDAY.open)} a ${formatHour(WEEKDAY.close)}` },
-  { days: 'Sábados y domingos', time: `hasta las ${formatHour(WEEKEND.close)}` },
+  { days: 'Domingo a jueves', time: `${formatHour(WEEKDAY.open)} a ${formatHour(WEEKDAY.close)}` },
+  { days: 'Viernes y sábado', time: `${formatHour(WEEKEND.open)} a ${formatHour(WEEKEND.close)}` },
 ]
 
 // Estado en la hora de Manizales: { open: true, until } o { open: false, opensAt }
