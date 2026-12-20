@@ -1,8 +1,3 @@
-export const HOURS = [
-  { days: 'Lunes a viernes', time: '6:00 PM a 2:00 AM' },
-  { days: 'Sábados y domingos', time: 'hasta las 4:00 AM' },
-]
-
 // Los pedidos se hacen SOLO desde el catálogo de WhatsApp. La web muestra la carta
 // y lleva al catálogo; ya no arma carritos ni escribe el pedido.
 export const CATALOG_URL = 'https://wa.me/c/573117563277'

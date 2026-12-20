@@ -140,7 +140,7 @@ export default function Footer({ orderUrl }) {
 
           <nav className="footer-col" aria-label="Contacto">
             <p className="caption-3 footer-head">Contacto</p>
-            <a className="footer-link body-6" href={orderUrl} target="_blank" rel="noopener" onClick={() => trackOrderClick('footer')}><WhatsappLogo size={18} aria-hidden="true" /> 311 756 3277</a>
+            <a className="footer-link body-6" href={orderUrl} target="_blank" rel="noopener" onClick={() => trackOrderClick('footer_chat')}><WhatsappLogo size={18} aria-hidden="true" /> 311 756 3277</a>
             <a className="footer-link body-6" href={INSTAGRAM} target="_blank" rel="noopener"><InstagramLogo size={18} aria-hidden="true" /> @comidas.rapidas.domi.manieje</a>
           </nav>
 

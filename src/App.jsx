@@ -1,21 +1,23 @@
 import { lazy, Suspense, useState } from 'react'
 import {
   ForkKnife, WhatsappLogo, Moped, MapPin,
-  InstagramLogo, Cube, Plus, Clock, Storefront,
+  Cube, Plus, Clock, Storefront,
 } from '@phosphor-icons/react'
 import CategoryGrid from './components/CategoryGrid.jsx'
 import FastDelivery from './components/FastDelivery.jsx'
 import PayCard from './components/PayCard.jsx'
 import { PAY_APPS } from './payment.js'
 import { SEDES } from './sedes.js'
-import { HOURS, CATALOG_URL, PRODUCT_COUNT, money } from './menu.js'
+import { CATALOG_URL, PRODUCT_COUNT, money } from './menu.js'
+import { HOURS, HOURS_SHORT } from './hours.js'
 import Nav from './components/Nav.jsx'
 import Footer from './components/Footer.jsx'
 import Reveal from './components/Reveal.jsx'
 import TaglineReveal from './components/TaglineReveal.jsx'
 import { MODELS } from './models.js'
-import { DELIVERY_FROM } from './delivery.js'
+import { DELIVERY_FROM, DELIVERY_RATES } from './delivery.js'
 import DeliveryRates from './components/DeliveryRates.jsx'
+import OpenStatus from './components/OpenStatus.jsx'
 import { track, trackOrderClick } from './analytics.js'
 
 // three.js se carga aparte para que el texto aparezca primero
@@ -25,9 +27,8 @@ const ProductViewer = lazy(() => import('./components/ProductViewer.jsx'))
 const PHONE = '573117563277'
 const CHAT_URL = `https://wa.me/${PHONE}`
 const INSTAGRAM_URL = 'https://www.instagram.com/comidas.rapidas.domi.manieje'
-
-// Datos pendientes de confirmar con el negocio: se muestran marcados
-const Ph = ({ children }) => <span className="ph">{children}</span>
+// Un solo texto para la acción principal en toda la página
+const ORDER_LABEL = 'Pide en el catálogo'
 
 const STEPS = [
   { icon: Storefront, title: 'Abre el catálogo', text: `Entra a nuestro catálogo de WhatsApp: ${PRODUCT_COUNT} productos preparados desde cero, con fotos.` },
@@ -38,9 +39,9 @@ const STEPS = [
 const FAQ = [
   { q: '¿Hasta dónde llevan domicilios?', a: <>Llevamos a Manizales y Villa María. Si no sabes si llegamos a tu barrio, pregúntanos por WhatsApp antes de pedir.</> },
   { q: '¿Cómo hago mi pedido?', a: <>Desde nuestro <a href={CATALOG_URL} target="_blank" rel="noopener" onClick={() => trackOrderClick('catalogo_preguntas_pedido')}>catálogo de WhatsApp</a>: agregas los productos al carrito y lo envías. Luego nos escribes en el chat tu dirección, tu teléfono y si pagas en efectivo o transferencia. Nuestro único número es el 311 756 3277, así que desconfía de cualquier otro.</> },
-  { q: '¿Cuánto cuesta el domicilio?', a: <>Cambia según la cercanía: $7.000 en los barrios cercanos a La Estrella, $8.000 en los barrios más alejados de Manizales y $10.000 a La Enea y Villa María. Cuando nos envías tu dirección te confirmamos el valor exacto por WhatsApp.</> },
+  { q: '¿Cuánto cuesta el domicilio?', a: <>Cambia según la cercanía: {DELIVERY_RATES.map((r) => `${money(r.fee)} en ${r.zone.toLowerCase()}`).join(', ')}. Cuando nos envías tu dirección te confirmamos el valor exacto por WhatsApp.</> },
   { q: '¿Cómo puedo pagar?', a: <>En efectivo al recibir o por transferencia a {PAY_APPS}. Después de enviar tu pedido desde el catálogo, dinos en el chat cómo vas a pagar; si es transferencia, te respondemos con los datos. Hazla antes de que llegue el domiciliario: así agilizamos la entrega y verificamos que sea exacta y segura.</> },
-  { q: '¿Cuál es el horario de atención?', a: <>De lunes a viernes de 6:00 PM a 2:00 AM. Sábados y domingos atendemos hasta las 4:00 AM.</> },
+  { q: '¿Cuál es el horario de atención?', a: <>{HOURS.map((h) => `${h.days}: ${h.time}`).join('. ')}.</> },
   { q: '¿Puedo recoger mi pedido en una sede?', a: <>Sí. Envía tu pedido desde el catálogo y escríbenos en el chat que pasas a recogerlo; así no pagas domicilio. Por ahora puedes recoger en la sede La Estrella (Carrera 25 #61-24); la de Chipre no está disponible por el momento.</> },
   { q: '¿Dónde veo las promociones?', a: <>Las publicamos en nuestro Instagram: <a href={INSTAGRAM_URL} target="_blank" rel="noopener">instagram.com/comidas.rapidas.domi.manieje</a></> },
   { q: '¿Dónde veo todos los productos?', a: <>En nuestro <a href={CATALOG_URL} target="_blank" rel="noopener" onClick={() => trackOrderClick('catalogo_preguntas')}>catálogo de WhatsApp</a> están nuestros {PRODUCT_COUNT} productos con fotos, y desde ahí mismo haces tu pedido.</> },
@@ -51,6 +52,7 @@ export default function App() {
 
   const view3d = (m) => {
     setModel(m)
+    track('model_switch', { model: m, location: 'menu' })
     document.getElementById('inicio')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
 
@@ -70,17 +72,16 @@ export default function App() {
             <div className="row align-items-center gx-4 gy-5">
               <div className="col-lg-6">
                 <Reveal className="hero-copy">
-                  <p className="badge-pill caption-1">Domicilios en Manizales y Villa María</p>
-                  <h1 className="heading-1 hero-title">Sabor que te conquista,<br />directo a tu puerta</h1>
-                  <p className="body-3 hero-sub">Hamburguesas, perros, salchipapas y patacones preparados desde cero ❤️‍🔥 Todo está en nuestro catálogo de WhatsApp.</p>
+                  <p className="badge-pill caption-1">{HOURS_SHORT}</p>
+                  <h1 className="heading-1 hero-title">Manizales ya se durmió.<br />Nosotros, no.</h1>
+                  <p className="body-3 hero-sub">Hamburguesas, perros, salchipapas y patacones preparados desde cero ❤️‍🔥 a domicilio en Manizales y Villa María. Todo está en nuestro catálogo de WhatsApp.</p>
                   <div className="d-flex flex-wrap align-items-center gap-3">
                     <a href={CATALOG_URL} className="btn-brand button-md btn-lg-pad" target="_blank" rel="noopener" onClick={() => trackOrderClick('hero')}>
-                      <WhatsappLogo size={20} weight="bold" aria-hidden="true" /> Pide en el catálogo
+                      <WhatsappLogo size={20} weight="bold" aria-hidden="true" /> {ORDER_LABEL}
                     </a>
-                    <a href={INSTAGRAM_URL} className="text-link caption-1" target="_blank" rel="noopener" onClick={() => track('instagram_click', { location: 'hero' })}>
-                      <InstagramLogo size={16} aria-hidden="true" /> Síguenos en Instagram
-                    </a>
+                    <OpenStatus className="caption-1 m-0" />
                   </div>
+                  <p className="caption-2 muted hero-proof">Domicilio desde {money(DELIVERY_FROM)} · Efectivo, {PAY_APPS} · Único número: 311 756 3277</p>
                 </Reveal>
               </div>
               <div className="col-lg-6">
@@ -90,12 +91,12 @@ export default function App() {
                   </Suspense>
                   <div className="switch" role="group" aria-label="Elige el producto en 3D">
                     {Object.entries(MODELS).map(([k, m]) => (
-                      <button key={k} type="button" className={`switch-btn button-sm ${model === k ? 'is-on' : ''}`} aria-pressed={model === k} onClick={() => setModel(k)}>
+                      <button key={k} type="button" className={`switch-btn button-sm ${model === k ? 'is-on' : ''}`} aria-pressed={model === k} onClick={() => { setModel(k); track('model_switch', { model: k }) }}>
                         {m.label}
                       </button>
                     ))}
                   </div>
-                  <p className="caption-5 stage-hint"><Cube size={14} aria-hidden="true" /> Desliza de lado para girarla</p>
+                  <p className="caption-5 stage-hint"><Cube size={14} aria-hidden="true" /> Arrastra o desliza para girarla</p>
                 </Reveal>
               </div>
             </div>
@@ -116,7 +117,7 @@ export default function App() {
                 <p className="body-6 muted m-0">Ahí están los {PRODUCT_COUNT} productos con fotos. Agrégalos al carrito y envía tu pedido desde el mismo catálogo.</p>
               </div>
               <a href={CATALOG_URL} className="btn-brand button-md btn-lg-pad" target="_blank" rel="noopener" onClick={() => trackOrderClick('catalogo_completo')}>
-                <WhatsappLogo size={20} weight="bold" aria-hidden="true" /> Abrir catálogo y pedir
+                <WhatsappLogo size={20} weight="bold" aria-hidden="true" /> {ORDER_LABEL}
               </a>
             </Reveal>
           </div>
@@ -196,7 +197,7 @@ export default function App() {
             </Reveal>
             <div className="faq">
               {FAQ.map((f) => (
-                <details key={f.q} className="faq-item">
+                <details key={f.q} className="faq-item" onToggle={(e) => e.currentTarget.open && track('faq_open', { question: f.q })}>
                   <summary className="title-2">{f.q}<Plus size={20} className="faq-icon" aria-hidden="true" /></summary>
                   <p className="body-3 muted">{f.a}</p>
                 </details>
@@ -216,7 +217,7 @@ export default function App() {
               <h2 className="heading-3">¿Ya te dio hambre?</h2>
               <p className="body-3 muted">Abre el catálogo, envía tu pedido y en minutos va en camino.</p>
               <a href={CATALOG_URL} className="btn-brand button-md btn-lg-pad" target="_blank" rel="noopener" onClick={() => trackOrderClick('cta_final')}>
-                <WhatsappLogo size={20} weight="bold" aria-hidden="true" /> Pedir en el catálogo
+                <WhatsappLogo size={20} weight="bold" aria-hidden="true" /> {ORDER_LABEL}
               </a>
             </Reveal>
           </div>
