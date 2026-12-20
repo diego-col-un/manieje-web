@@ -11,7 +11,10 @@ function wasClosed() {
 // Se cierra con la X, con "Ahora no", con Escape o sola a los 20 segundos.
 export default function FeriaCard() {
   const [open, setOpen] = useState(false)
-  const [paused, setPaused] = useState(false)
+  // Pausa si el puntero está encima o el foco está dentro; solo sigue cuando ninguno de los dos
+  const [hovering, setHovering] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const paused = hovering || focused
   const remaining = useRef(AUTO_CLOSE_MS)
   const startedAt = useRef(0)
 
@@ -48,10 +51,10 @@ export default function FeriaCard() {
 
   return (
     <aside className={`feria-card ${open ? 'is-open' : ''}`} aria-labelledby="feria-title" inert={!open}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false) }}>
+      onMouseEnter={() => setHovering(true)}
+      onMouseLeave={() => setHovering(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false) }}>
       <button type="button" className="feria-close" aria-label="Cerrar" onClick={() => close('x')}>
         <X size={18} weight="bold" aria-hidden="true" />
       </button>
