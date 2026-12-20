@@ -18,6 +18,7 @@ import { MODELS } from './models.js'
 import { DELIVERY_FROM, DELIVERY_RATES, DELIVERY_TIME } from './delivery.js'
 import DeliveryRates from './components/DeliveryRates.jsx'
 import OpenStatus from './components/OpenStatus.jsx'
+import FeriaCard from './components/FeriaCard.jsx'
 import { track, trackOrderClick } from './analytics.js'
 
 // three.js se carga aparte para que el texto aparezca primero
@@ -225,6 +226,7 @@ export default function App() {
       </main>
 
       <Footer orderUrl={CHAT_URL} />
+      <FeriaCard />
     </>
   )
 }
