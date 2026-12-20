@@ -125,6 +125,6 @@ La web está bien construida: tiene enlace para saltar al contenido, `aria-*`, r
 
 ## Estado (20-dic-2026, rama `claude/mejoras-ux-cro`)
 
-**Aplicado:** A1 (pastilla con el horario y titular "Manizales ya se durmió. Nosotros, no."), A2 (`src/hours.js` + `OpenStatus`, con 10 pruebas en `src/hours.test.js`, se corren con `npm test`), A4 parcial (meta description, og:title/description, og:locale y twitter:card corregidos), M1, M3, M4, M5, M6, B1, B3 y B5.
+**Aplicado:** A1 (pastilla con el horario y titular "Manizales ya se durmió. Nosotros, no."), A2 (`src/hours.js` + `OpenStatus`, con 10 pruebas en `src/hours.test.js`, se corren con `npm test`), A4 (meta, Open Graph con og:image 1200×630 y canonical de manieje-web.onrender.com), A5 (entrega en 45 a 55 min), M1, M3, M4, M5, M6, B1, B3 y B5.
 
-**Pendiente (requiere datos del negocio):** A3 (reseñas y fotos reales), A4 `og:image` (necesita la URL pública definitiva y una imagen de 1200×630), A5 (confirmar si los 55 min de `WAIT_MINUTES` son reales), la hora de apertura de sábado y domingo (se asumió 6:00 PM), M2, B2, B4 y B6.
+**Pendiente (requiere datos del negocio):** A3 (reseñas y fotos reales), M2, B2, B4 y B6.

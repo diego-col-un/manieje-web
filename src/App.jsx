@@ -15,7 +15,7 @@ import Footer from './components/Footer.jsx'
 import Reveal from './components/Reveal.jsx'
 import TaglineReveal from './components/TaglineReveal.jsx'
 import { MODELS } from './models.js'
-import { DELIVERY_FROM, DELIVERY_RATES } from './delivery.js'
+import { DELIVERY_FROM, DELIVERY_RATES, DELIVERY_TIME } from './delivery.js'
 import DeliveryRates from './components/DeliveryRates.jsx'
 import OpenStatus from './components/OpenStatus.jsx'
 import { track, trackOrderClick } from './analytics.js'
@@ -33,7 +33,7 @@ const ORDER_LABEL = 'Pide en el catálogo'
 const STEPS = [
   { icon: Storefront, title: 'Abre el catálogo', text: `Entra a nuestro catálogo de WhatsApp: ${PRODUCT_COUNT} productos preparados desde cero, con fotos.` },
   { icon: ForkKnife, title: 'Agrega y envía tu pedido', text: 'Agrega al carrito lo que quieras y envíalo desde el mismo catálogo. Llega directo a nuestro chat.' },
-  { icon: Moped, title: 'Escríbenos tus datos', text: `Mándanos dirección, teléfono y si pagas en efectivo o transferencia. Te lo llevamos caliente; el domicilio cuesta desde ${money(DELIVERY_FROM)} según la cercanía.` },
+  { icon: Moped, title: 'Escríbenos tus datos', text: `Mándanos dirección, teléfono y si pagas en efectivo o transferencia. Te lo llevamos caliente en ${DELIVERY_TIME}; el domicilio cuesta desde ${money(DELIVERY_FROM)} según la cercanía.` },
 ]
 
 const FAQ = [
@@ -81,7 +81,7 @@ export default function App() {
                     </a>
                     <OpenStatus className="caption-1 m-0" />
                   </div>
-                  <p className="caption-2 muted hero-proof">Domicilio desde {money(DELIVERY_FROM)} · Efectivo, {PAY_APPS} · Único número: 311 756 3277</p>
+                  <p className="caption-2 muted hero-proof">Entrega en {DELIVERY_TIME} · Domicilio desde {money(DELIVERY_FROM)} · Efectivo, {PAY_APPS} · Único número: 311 756 3277</p>
                 </Reveal>
               </div>
               <div className="col-lg-6">
@@ -215,7 +215,7 @@ export default function App() {
           <div className="container">
             <Reveal className="final-box">
               <h2 className="heading-3">¿Ya te dio hambre?</h2>
-              <p className="body-3 muted">Abre el catálogo, envía tu pedido y en minutos va en camino.</p>
+              <p className="body-3 muted">Abre el catálogo, envía tu pedido y te llega en {DELIVERY_TIME}.</p>
               <a href={CATALOG_URL} className="btn-brand button-md btn-lg-pad" target="_blank" rel="noopener" onClick={() => trackOrderClick('cta_final')}>
                 <WhatsappLogo size={20} weight="bold" aria-hidden="true" /> {ORDER_LABEL}
               </a>

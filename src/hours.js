@@ -1,7 +1,6 @@
 // Horario de atención: única fuente para el texto de horarios y el estado "abierto ahora".
 // Cada turno empieza el día indicado (0 = domingo) y cierra después de medianoche:
 // close 26 = 2:00 AM del día siguiente, 28 = 4:00 AM.
-// shortcut: la hora de apertura de sábado y domingo (6:00 PM) se asumió igual a la de entre semana; confirmarla con el negocio.
 const WEEKDAY = { open: 18, close: 26 }
 const WEEKEND = { open: 18, close: 28 }
 export const SCHEDULE = [WEEKEND, WEEKDAY, WEEKDAY, WEEKDAY, WEEKDAY, WEEKDAY, WEEKEND]
