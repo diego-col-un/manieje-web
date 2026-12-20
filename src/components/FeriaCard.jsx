@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { X, Confetti, ArrowUpRight } from '@phosphor-icons/react'
-import { FERIA_URL, FERIA_TITLE, FERIA_TEXT, FERIA_KEY } from '../feria.js'
+import { FERIA_URL, FERIA_TITLE, FERIA_TEXT, FERIA_KEY, AUTO_CLOSE_MS } from '../feria.js'
 import { track } from '../analytics.js'
 
 function wasClosed() {
@@ -8,9 +8,12 @@ function wasClosed() {
 }
 
 // Tarjeta flotante (no bloquea la página) que aparece al abrir la web.
-// Se cierra con la X, con "Ahora no" o con Escape.
+// Se cierra con la X, con "Ahora no", con Escape o sola a los 20 segundos.
 export default function FeriaCard() {
   const [open, setOpen] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const remaining = useRef(AUTO_CLOSE_MS)
+  const startedAt = useRef(0)
 
   useEffect(() => {
     if (wasClosed()) return
@@ -26,6 +29,17 @@ export default function FeriaCard() {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
+  // Cierre automático; se pausa con puntero o foco dentro (WCAG 2.2.1) y sigue con el tiempo restante
+  useEffect(() => {
+    if (!open || paused) return
+    startedAt.current = Date.now()
+    const t = setTimeout(() => close('auto'), remaining.current)
+    return () => {
+      clearTimeout(t)
+      remaining.current = Math.max(0, remaining.current - (Date.now() - startedAt.current))
+    }
+  }, [open, paused])
+
   function close(how) {
     setOpen(false)
     try { sessionStorage.setItem(FERIA_KEY, '1') } catch { /* modo privado */ }
@@ -33,7 +47,11 @@ export default function FeriaCard() {
   }
 
   return (
-    <aside className={`feria-card ${open ? 'is-open' : ''}`} aria-labelledby="feria-title" inert={!open}>
+    <aside className={`feria-card ${open ? 'is-open' : ''}`} aria-labelledby="feria-title" inert={!open}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false) }}>
       <button type="button" className="feria-close" aria-label="Cerrar" onClick={() => close('x')}>
         <X size={18} weight="bold" aria-hidden="true" />
       </button>
